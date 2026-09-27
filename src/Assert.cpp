@@ -7,9 +7,9 @@
 #include <cstdlib>
 
 #ifdef BUNGEE_PETRIFY
-#	include <array>
-#	include <unistd.h>
-#	include <csignal>
+#include <array>
+#include <csignal>
+#include <unistd.h>
 #endif
 
 namespace Bungee::Assert {
@@ -25,10 +25,10 @@ FloatingPointExceptions::FloatingPointExceptions(int allowed) :
 	success = !std::feclearexcept(~allowed & FE_ALL_EXCEPT);
 	BUNGEE_ASSERT1(success);
 
-#	ifdef __GLIBC__
+#ifdef __GLIBC__
 	fedisableexcept(FE_ALL_EXCEPT);
 	feenableexcept(FE_ALL_EXCEPT & ~allowed);
-#	endif
+#endif
 }
 
 void FloatingPointExceptions::check() const

@@ -11,7 +11,7 @@ int main(int argc, const char *argv[])
 
 	Request request{};
 #ifndef BUNGEE_EDITION
-#	define BUNGEE_EDITION Basic
+#define BUNGEE_EDITION Basic
 #endif
 	typedef BUNGEE_EDITION Edition;
 

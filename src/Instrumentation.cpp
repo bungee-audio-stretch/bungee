@@ -6,16 +6,16 @@
 #include "Assert.h"
 
 #if defined(__ANDROID__)
-#	include <android/log.h>
-#	include <unistd.h>
+#include <android/log.h>
+#include <unistd.h>
 #elif defined(__APPLE__)
-#	include <os/log.h>
+#include <os/log.h>
 #elif defined(_WIN32)
-#	include <cstdio>
-#	include <io.h>
+#include <cstdio>
+#include <io.h>
 #else
-#	include <cstdio>
-#	include <unistd.h>
+#include <cstdio>
+#include <unistd.h>
 #endif
 
 #include <cstdarg>

@@ -8,7 +8,7 @@
 namespace Bungee::Fourier {
 
 #ifndef BUNGEE_USE_PFFFT
-#	define BUNGEE_USE_PFFFT 1
+#define BUNGEE_USE_PFFFT 1
 #endif
 
 #if BUNGEE_USE_PFFFT

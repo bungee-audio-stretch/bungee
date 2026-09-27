@@ -39,6 +39,6 @@ NamespaceIndentation: None
 QualifierAlignment: Custom
 QualifierOrder: ['static', 'inline', 'const', 'constexpr', 'type', 'volatile' ]
 
-IndentPPDirectives: AfterHash 
+IndentPPDirectives: None
 
 SkipMacroDefinitionBody: true

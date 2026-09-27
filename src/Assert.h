@@ -11,7 +11,7 @@
 #include <vector>
 
 #ifndef BUNGEE_SELF_TEST
-#	define BUNGEE_SELF_TEST 0 // no checks
+#define BUNGEE_SELF_TEST 0 // no checks
 // #define BUNGEE_SELF_TEST 1 // fast checks only
 // #define BUNGEE_SELF_TEST 2 // all checks
 #endif
@@ -45,14 +45,14 @@ void fail(int level, const char *m2, const char *file, int line);
 #define BUNGEE_ASSERT2(...) BUNGEE_ASSERT(2, (__VA_ARGS__))
 
 #ifndef FE_INEXACT
-#	define FE_INEXACT 0
-#	define FE_UNDERFLOW 0
-#	define FE_INVALID 0
-#	define FE_OVERFLOW 0
-#	define FE_DIVBYZERO 0
+#define FE_INEXACT 0
+#define FE_UNDERFLOW 0
+#define FE_INVALID 0
+#define FE_OVERFLOW 0
+#define FE_DIVBYZERO 0
 #endif
 #ifndef FE_DENORMALOPERAND
-#	define FE_DENORMALOPERAND 0
+#define FE_DENORMALOPERAND 0
 #endif
 
 struct FloatingPointExceptions
