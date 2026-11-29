@@ -160,11 +160,13 @@ public:
 					outputChunkConsumed = 0;
 				}
 
-				[[maybe_unused]] const double proportionRemaining = 1. - frameCounter / std::round(outputFrameCount);
+				// Dithering can leave a segment that needs fewer than one output frame, where these are undefined.
 				const double proportionRemainingDenominator = std::round(outputFrameCount);
 				const double proportionRemainingNumerator = proportionRemainingDenominator - frameCounter;
+				// Multiply before dividing: unit-of-last-place changes here can flip the stretcher reset below.
+				const auto remainingInputFrames = proportionRemainingDenominator > 0. ? inputFrameCount * proportionRemainingNumerator / proportionRemainingDenominator : 0.;
 
-				const auto position = inputBuffer.endPosition() - inputBuffer.stretcher.maxInputFrameCount() / 2 - inputFrameCount * proportionRemainingNumerator / proportionRemainingDenominator;
+				const auto position = inputBuffer.endPosition() - inputBuffer.stretcher.maxInputFrameCount() / 2 - remainingInputFrames;
 				request.reset = !(position > request.position);
 				request.position = position;
 				inputBuffer.inputChunk = inputBuffer.stretcher.specifyGrain(request);
@@ -203,16 +205,21 @@ public:
 
 	/**
 	 * @brief Get the current output position in terms of input frames.
-	 * @return Output position (input frame units)
+	 * @return Output position (input frame units), or NaN while no output has been rendered.
+	 *
+	 * Dithering can leave a segment that renders no output frame, so until the first output frame
+	 * there is no position to report. Latency is NaN for the same reason.
 	 */
 	double outputPosition() const
 	{
+		if (outputChunk.request[0] == nullptr || outputChunk.request[1] == nullptr || outputChunk.frameCount <= 0)
+			return std::numeric_limits<double>::quiet_NaN();
 		return outputChunk.request[0]->position + outputChunkConsumed * (outputChunk.request[1]->position - outputChunk.request[0]->position) / outputChunk.frameCount;
 	}
 
 	/**
 	 * @brief Get the latency due to the stretcher.
-	 * @return Latency in input frames
+	 * @return Latency in input frames, or NaN before any output has been rendered (see outputPosition)
 	 */
 	double latency() const
 	{

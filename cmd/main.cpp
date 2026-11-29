@@ -39,8 +39,10 @@ int main(int argc, const char *argv[])
 		else
 			std::cout << "Using Bungee::Stream::process with " << pushSampleCount << " samples per call\n";
 
-		const int maxInputFrameCount = std::abs(pushSampleCount);
-		const int maxOutputSampleCount = std::ceil((maxInputFrameCount * processor.sampleRates.output) / (maxSpeed * processor.sampleRates.input));
+		// Segments, and the buffers sized for them, are bounded by both the --push size and the input length.
+		const int maxInputFrameCount = std::max(1, std::min(std::abs(pushSampleCount), processor.inputFrameCount));
+		// Frame counts times sample rates overflow a 32-bit int, so the quotient needs floating point.
+		const int maxOutputSampleCount = int(std::ceil((double(maxInputFrameCount) * processor.sampleRates.output) / (maxSpeed * processor.sampleRates.input)));
 
 		CommandLine::Processor::OutputChunkBuffer outputChunkBuffer(maxOutputSampleCount, processor.channelCount);
 
@@ -52,7 +54,7 @@ int main(int argc, const char *argv[])
 		for (int position = 0; !done;)
 		{
 			// Here we loop over segments of input audio, and we control their lengths.
-			int inputSampleCount = pushSampleCount < 0 ? std::rand() % maxOutputSampleCount + 1 : pushSampleCount;
+			int inputSampleCount = pushSampleCount < 0 ? std::rand() % maxInputFrameCount + 1 : maxInputFrameCount;
 
 			if (const int remainingFrames = processor.inputFrameCount - position; remainingFrames > 0)
 			{
@@ -68,7 +70,7 @@ int main(int argc, const char *argv[])
 					inputChannelPointers[c] = nullptr; // indicates silent segment
 			}
 
-			const double outputFrameCountIdeal = (inputSampleCount * processor.sampleRates.output) / (request.speed * processor.sampleRates.input);
+			const double outputFrameCountIdeal = (double(inputSampleCount) * processor.sampleRates.output) / (request.speed * processor.sampleRates.input);
 
 			// This is the important line: it is a very simple streaming interface.
 			const auto outputFrameCountActual = stream.process(inputChannelPointers[0] ? inputChannelPointers.data() : nullptr, outputChunkBuffer.channelPointers.data(), inputSampleCount, outputFrameCountIdeal, request.pitch);
