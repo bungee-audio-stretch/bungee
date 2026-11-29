@@ -54,7 +54,7 @@ int main(int argc, const char *argv[])
 			// Here we loop over segments of input audio, and we control their lengths.
 			int inputSampleCount = pushSampleCount < 0 ? std::rand() % maxOutputSampleCount + 1 : pushSampleCount;
 
-			if (const int remainingFrames = std::max(0, processor.inputFrameCount - position) > 0)
+			if (const int remainingFrames = processor.inputFrameCount - position; remainingFrames > 0)
 			{
 				for (int c = 0; c < processor.channelCount; ++c)
 					inputChannelPointers[c] = &processor.inputBuffer[position + c * processor.inputChannelStride];
