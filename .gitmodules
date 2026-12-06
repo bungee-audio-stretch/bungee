@@ -8,4 +8,4 @@
 	shallow = true
 [submodule "submodules/pffft"]
 	path = submodules/pffft
-	url = https://bitbucket.org/jpommier/pffft.git
+	url = https://github.com/bungee-audio-stretch/pffft.git
